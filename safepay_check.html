@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafePay Check – Pre-Payment Security Verification</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans Sinhala -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            trustBlue: '#2563EB',
+            trustBlueDark: '#1D4ED8',
+            appBg: '#F8FAFC',
+            safeGreen: '#16A34A',
+            safeBg: '#DCFCE7',
+            warnYellow: '#CA8A04',
+            warnBg: '#FEF9C3',
+            dangerRed: '#DC2626',
+            dangerBg: '#FEE2E2',
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Sinhala', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Sinhala', system-ui, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Smooth screen fade-in transition */
+    .screen-fade {
+      animation: fadeInUp 0.28s ease-out both;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Large friendly tap feedback */
+    .tap-card:active {
+      transform: scale(0.985);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between bg-[#F8FAFC]">
+
+  <!-- App Shell (Mobile-First Centered Container) -->
+  <div class="w-full max-w-md min-h-screen flex flex-col bg-[#F8FAFC] sm:shadow-sm sm:border-x sm:border-slate-200/70">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+      <button
+        id="brandHomeBtn"
+        onclick="goHome()"
+        class="flex items-center gap-2.5 text-left focus:outline-none tap-card"
+        aria-label="Go to SafePay Check Home"
+      >
+        <div class="w-9 h-9 rounded-xl bg-trustBlue text-white flex items-center justify-center shadow-sm">
+          <!-- Shield Icon -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2.5l7.5 3.3v5.4c0 5-3.2 9.4-7.5 10.8-4.3-1.4-7.5-5.8-7.5-10.8V5.8L12 2.5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" />
+          </svg>
+        </div>
+        <span class="text-lg font-extrabold tracking-tight text-slate-900" data-i18n="appName">SafePay Check</span>
+      </button>
+
+      <!-- Language Toggle Pill -->
+      <div class="flex items-center bg-slate-100 p-1 rounded-full border border-slate-200" role="group" aria-label="Language Switcher">
+        <button
+          id="langEnBtn"
+          onclick="setLanguage('en')"
+          class="px-3 py-1 rounded-full text-xs font-bold transition-all bg-trustBlue text-white shadow-sm"
+        >
+          EN
+        </button>
+        <button
+          id="langSiBtn"
+          onclick="setLanguage('si')"
+          class="px-3 py-1 rounded-full text-xs font-bold transition-all text-slate-600 hover:text-slate-900"
+        >
+          සිං
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Content -->
+    <main class="flex-1 flex flex-col px-5 py-6">
+
+      <!-- SCREEN 1: HOME SCREEN -->
+      <section id="screenHome" class="screen-fade flex-1 flex flex-col justify-between">
+        <div class="flex-1 flex flex-col items-center justify-center text-center py-8">
+          <!-- Hero Shield Emblem -->
+          <div class="w-24 h-24 rounded-3xl bg-blue-100 text-trustBlue flex items-center justify-center shadow-inner mb-6">
+            <svg class="w-12 h-12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 2.5l7.5 3.3v5.4c0 5-3.2 9.4-7.5 10.8-4.3-1.4-7.5-5.8-7.5-10.8V5.8L12 2.5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.8 12.2l2.1 2.1 4.4-4.4" />
+            </svg>
+          </div>
+
+          <h1 class="text-3xl font-extrabold text-slate-900 leading-tight mb-3" data-i18n="heroTitle">
+            Check before you pay.
+          </h1>
+          <p class="text-base text-slate-600 leading-relaxed max-w-xs" data-i18n="heroSubtext">
+            Verify if an online seller, website, or bank message is safe in under 1 minute.
+          </p>
+
+          <!-- Simple 3-step visual hint -->
+          <div class="mt-8 w-full bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-around text-center">
+            <div class="flex flex-col items-center gap-1.5">
+              <span class="w-8 h-8 rounded-full bg-blue-50 text-trustBlue font-bold text-sm flex items-center justify-center">1</span>
+              <span class="text-xs font-medium text-slate-600" data-i18n="stepPick">Pick type</span>
+            </div>
+            <div class="w-6 h-px bg-slate-200"></div>
+            <div class="flex flex-col items-center gap-1.5">
+              <span class="w-8 h-8 rounded-full bg-blue-50 text-trustBlue font-bold text-sm flex items-center justify-center">2</span>
+              <span class="text-xs font-medium text-slate-600" data-i18n="stepAnswer">4 Yes/No</span>
+            </div>
+            <div class="w-6 h-px bg-slate-200"></div>
+            <div class="flex flex-col items-center gap-1.5">
+              <span class="w-8 h-8 rounded-full bg-blue-50 text-trustBlue font-bold text-sm flex items-center justify-center">3</span>
+              <span class="text-xs font-medium text-slate-600" data-i18n="stepResult">See risk</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 pb-2">
+          <button
+            onclick="goToScenarios()"
+            class="w-full py-4 px-6 rounded-2xl bg-trustBlue hover:bg-trustBlueDark text-white font-bold text-lg shadow-lg shadow-blue-600/20 transition-all tap-card flex items-center justify-center gap-2"
+          >
+            <span data-i18n="startBtn">Start Safety Check</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+          <p class="mt-4 text-center text-xs font-medium text-slate-500" data-i18n="homeFooter">
+            Free • No login required • Works offline
+          </p>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: SCENARIO SELECTION -->
+      <section id="screenScenarios" class="hidden screen-fade flex-1 flex flex-col">
+        <button
+          onclick="goHome()"
+          class="self-start inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900 mb-5 py-1 pr-3"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span data-i18n="back">Back</span>
+        </button>
+
+        <h2 class="text-2xl font-extrabold text-slate-900 mb-1.5" data-i18n="scenarioHeading">
+          What are you doing?
+        </h2>
+        <p class="text-sm text-slate-600 mb-6" data-i18n="scenarioSubheading">
+          Choose the option that matches your situation.
+        </p>
+
+        <div class="flex flex-col gap-4">
+          <!-- Card 1: Social Media Seller -->
+          <button
+            onclick="startQuiz('social')"
+            class="tap-card w-full text-left bg-white hover:border-trustBlue border-2 border-slate-200 rounded-2xl p-5 shadow-sm transition-all flex items-center gap-4"
+          >
+            <div class="w-14 h-14 shrink-0 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <!-- Store / Bag Icon -->
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+              </svg>
+            </div>
+            <div class="flex-1">
+              <h3 class="text-lg font-bold text-slate-900" data-i18n="scenSocialTitle">Social Media Seller</h3>
+              <p class="text-sm text-slate-600 mt-0.5 leading-snug" data-i18n="scenSocialDesc">
+                Buying from Facebook, Instagram, or WhatsApp
+              </p>
+            </div>
+            <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+
+          <!-- Card 2: Online Website -->
+          <button
+            onclick="startQuiz('website')"
+            class="tap-card w-full text-left bg-white hover:border-trustBlue border-2 border-slate-200 rounded-2xl p-5 shadow-sm transition-all flex items-center gap-4"
+          >
+            <div class="w-14 h-14 shrink-0 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center">
+              <!-- Globe Icon -->
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.6 9h16.8M3.6 15h16.8M12 3a13.5 13.5 0 000 18M12 3a13.5 13.5 0 010 18" />
+              </svg>
+            </div>
+            <div class="flex-1">
+              <h3 class="text-lg font-bold text-slate-900" data-i18n="scenWebTitle">Online Website</h3>
+              <p class="text-sm text-slate-600 mt-0.5 leading-snug" data-i18n="scenWebDesc">
+                Paying on an e-commerce store or link
+              </p>
+            </div>
+            <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+
+          <!-- Card 3: Bank Message / Call -->
+          <button
+            onclick="startQuiz('bank')"
+            class="tap-card w-full text-left bg-white hover:border-trustBlue border-2 border-slate-200 rounded-2xl p-5 shadow-sm transition-all flex items-center gap-4"
+          >
+            <div class="w-14 h-14 shrink-0 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+              <!-- Phone / Alert Icon -->
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.95.68l1.5 4.49a1 1 0 01-.5 1.21l-2.26 1.13a11.04 11.04 0 005.52 5.52l1.13-2.26a1 1 0 011.21-.5l4.49 1.5a1 1 0 01.68.95V19a2 2 0 01-2 2h-1C9.72 21 3 14.28 3 6V5z" />
+              </svg>
+            </div>
+            <div class="flex-1">
+              <h3 class="text-lg font-bold text-slate-900" data-i18n="scenBankTitle">Bank Message / Call</h3>
+              <p class="text-sm text-slate-600 mt-0.5 leading-snug" data-i18n="scenBankDesc">
+                Someone contacted you about your account or OTP
+              </p>
+            </div>
+            <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: 4-QUESTION INTERACTIVE CHECK -->
+      <section id="screenQuiz" class="hidden screen-fade flex-1 flex flex-col">
+        <!-- Quiz Header & Progress -->
+        <div class="flex items-center justify-between mb-4">
+          <button
+            onclick="handleQuizBack()"
+            class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900 py-1 pr-3"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            <span data-i18n="back">Back</span>
+          </button>
+          <span id="questionCounter" class="text-xs font-bold uppercase tracking-wider text-trustBlue bg-blue-50 px-3 py-1 rounded-full">
+            Question 1 of 4
+          </span>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden mb-6">
+          <div id="progressBar" class="h-full bg-trustBlue rounded-full transition-all duration-300" style="width: 25%"></div>
+        </div>
+
+        <!-- Scenario Badge -->
+        <div id="quizScenarioBadge" class="inline-flex self-start items-center gap-1.5 text-xs font-semibold text-slate-600 bg-white border border-slate-200 px-3 py-1.5 rounded-full mb-4 shadow-sm">
+          Social Media Seller
+        </div>
+
+        <!-- Question Card -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm mb-6">
+          <h2 id="questionText" class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug mb-3">
+            Loading question...
+          </h2>
+          <div class="flex items-start gap-2.5 bg-slate-50 rounded-xl p-3.5 border border-slate-100">
+            <svg class="w-5 h-5 text-trustBlue shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 22a10 10 0 100-20 10 10 0 000 20z" />
+            </svg>
+            <p id="questionTip" class="text-sm text-slate-600 leading-relaxed">
+              Helper tip goes here.
+            </p>
+          </div>
+        </div>
+
+        <!-- Large Yes / No Touch Buttons -->
+        <div class="mt-auto flex flex-col gap-3.5 pb-2">
+          <button
+            onclick="answerQuestion(true)"
+            class="tap-card w-full py-4 px-6 rounded-2xl bg-white hover:bg-blue-50 border-2 border-slate-300 hover:border-trustBlue text-slate-900 font-bold text-lg shadow-sm transition-all flex items-center justify-center gap-2.5"
+          >
+            <span class="w-3 h-3 rounded-full bg-dangerRed"></span>
+            <span data-i18n="yesBtn">Yes</span>
+          </button>
+
+          <button
+            onclick="answerQuestion(false)"
+            class="tap-card w-full py-4 px-6 rounded-2xl bg-white hover:bg-green-50 border-2 border-slate-300 hover:border-safeGreen text-slate-900 font-bold text-lg shadow-sm transition-all flex items-center justify-center gap-2.5"
+          >
+            <span class="w-3 h-3 rounded-full bg-safeGreen"></span>
+            <span data-i18n="noBtn">No</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 4: RISK RESULT SCREEN -->
+      <section id="screenResult" class="hidden screen-fade flex-1 flex flex-col">
+        <!-- Color-coded Risk Banner -->
+        <div id="resultCard" class="rounded-3xl p-6 border-2 mb-5 shadow-sm text-center">
+          <div id="resultIconWrap" class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center mb-4">
+            <!-- Icon injected dynamically -->
+          </div>
+          <span id="resultBadge" class="inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-2">
+            RISK LEVEL
+          </span>
+          <h2 id="resultHeadline" class="text-2xl font-extrabold leading-tight">
+            Result Headline
+          </h2>
+          <p id="resultSubtext" class="text-sm font-medium mt-2 opacity-90">
+            Result subtext
+          </p>
+        </div>
+
+        <!-- "Why?" Summary Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm mb-4">
+          <h3 class="text-base font-extrabold text-slate-900 mb-3 flex items-center gap-2">
+            <svg class="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span data-i18n="whyTitle">Why?</span>
+          </h3>
+          <p id="whyIntro" class="text-sm text-slate-600 mb-2.5"></p>
+          <ul id="triggeredList" class="space-y-2 text-sm text-slate-800"></ul>
+        </div>
+
+        <!-- "What to Do Next" Checklist Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm mb-6">
+          <h3 class="text-base font-extrabold text-slate-900 mb-3 flex items-center gap-2">
+            <svg class="w-5 h-5 text-trustBlue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span data-i18n="nextTitle">What to Do Next</span>
+          </h3>
+          <ul id="actionList" class="space-y-2.5 text-sm text-slate-700"></ul>
+        </div>
+
+        <!-- Bottom Action -->
+        <div class="mt-auto pb-2">
+          <button
+            onclick="goHome()"
+            class="tap-card w-full py-4 px-6 rounded-2xl bg-trustBlue hover:bg-trustBlueDark text-white font-bold text-lg shadow-lg shadow-blue-600/20 transition-all flex items-center justify-center gap-2"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span data-i18n="checkAnotherBtn">Check Another Payment</span>
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    // Complete bilingual (English / Sinhala) dictionary and question bank
+    const APP_DATA = {
+      en: {
+        appName: 'SafePay Check',
+        heroTitle: 'Check before you pay.',
+        heroSubtext: 'Verify if an online seller, website, or bank message is safe in under 1 minute.',
+        stepPick: 'Pick type',
+        stepAnswer: '4 Yes/No',
+        stepResult: 'See risk',
+        startBtn: 'Start Safety Check',
+        homeFooter: 'Free • No login required • Works offline',
+        back: 'Back',
+        scenarioHeading: 'What are you doing?',
+        scenarioSubheading: 'Choose the option that matches your situation.',
+        scenSocialTitle: 'Social Media Seller',
+        scenSocialDesc: 'Buying from Facebook, Instagram, or WhatsApp',
+        scenWebTitle: 'Online Website',
+        scenWebDesc: 'Paying on an e-commerce store or link',
+        scenBankTitle: 'Bank Message / Call',
+        scenBankDesc: 'Someone contacted you about your account or OTP',
+        yesBtn: 'Yes',
+        noBtn: 'No',
+        whyTitle: 'Why?',
+        nextTitle: 'What to Do Next',
+        checkAnotherBtn: 'Check Another Payment',
+        progressText: (curr, total) => `Question ${curr} of ${total}`,
+        riskLevels: {
+          safe: {
+            badge: 'Risk Level: LOW (SAFE)',
+            headline: 'Looks Safe! Still, stay alert.',
+            subtext: 'No warning signs were found based on your answers.',
+            whyIntro: 'You answered "No" to all 4 warning signs. This looks like a safer transaction.',
+            noSigns: 'All safety checks passed.',
+          },
+          careful: {
+            badge: 'Risk Level: MEDIUM (BE CAREFUL)',
+            headline: 'Some warning signs found. Double-check before paying.',
+            subtext: 'Pause for a moment and verify the seller or link carefully.',
+            whyIntro: 'You answered "Yes" to 1 warning sign:',
+          },
+          high: {
+            badge: 'Risk Level: HIGH (DANGER)',
+            headline: 'STOP! High chance of a scam. Do NOT pay.',
+            subtext: 'Multiple red flags or an OTP request were detected.',
+            whyIntro: (count) => `You answered "Yes" to ${count} critical warning sign${count > 1 ? 's' : ''}:`,
+            otpIntro: 'CRITICAL ALERT: An OTP, PIN, or password request was detected!',
+          },
+        },
+        scenarios: {
+          social: {
+            label: 'Social Media Seller',
+            questions: [
+              {
+                q: 'Are they asking to pay before delivery / no Cash on Delivery?',
+                tip: 'Fake social media pages often refuse Cash on Delivery (COD) and disappear after receiving bank transfers.',
+                flag: 'Asking to pay before delivery (No Cash on Delivery)',
+              },
+              {
+                q: 'Are comments turned off or missing on the page?',
+                tip: 'Scammers hide or disable comments so past victims cannot warn new buyers.',
+                flag: 'Comments turned off or missing on the page',
+              },
+              {
+                q: 'Does the price look too good to be true?',
+                tip: 'Huge discounts (e.g., 70–80% off branded items) are a very common trap to rush buyers.',
+                flag: 'Unusually low price / too good to be true',
+              },
+              {
+                q: 'Are they rushing you to pay immediately?',
+                tip: 'Phrases like "Only 1 left" or "Pay in 10 minutes" are used to stop you from thinking carefully.',
+                flag: 'Pressuring / rushing you to pay immediately',
+              },
+            ],
+            actions: {
+              safe: [
+                'Keep a screenshot of the order details and payment receipt.',
+                'Prefer Cash on Delivery (COD) when buying from a page for the first time.',
+                'Verify the package before handing over cash if possible.',
+              ],
+              careful: [
+                'Ask a friend or family member to check the page with you.',
+                'Request Cash on Delivery (COD) instead of transferring money upfront.',
+                'Search the page name on Facebook or Google to see if anyone reported a scam.',
+              ],
+              high: [
+                'Do NOT transfer money or send any advance payment.',
+                'Stop chatting with the seller and avoid clicking any links they send.',
+                'Report the fake page on Facebook, Instagram, or WhatsApp.',
+              ],
+            },
+          },
+          website: {
+            label: 'Online Website',
+            questions: [
+              {
+                q: 'Does the link start with http:// instead of https:// or is the padlock missing?',
+                tip: 'A missing padlock or "http://" means your card and personal details are NOT protected.',
+                flag: 'Website link lacks HTTPS / padlock icon',
+              },
+              {
+                q: 'Is there a misspelled brand name or a weird web address?',
+                tip: 'Scammers use look-alike addresses like "daraz-offer-lk.xyz" instead of the real website.',
+                flag: 'Misspelled brand name or suspicious web address',
+              },
+              {
+                q: 'Are they asking for unusual payment methods (gift cards, crypto, personal bank transfer)?',
+                tip: 'Real online stores accept standard payment gateways or Cash on Delivery—not gift cards or personal transfers.',
+                flag: 'Unusual payment method requested',
+              },
+              {
+                q: 'Are there lots of pop-ups or urgent countdown timers?',
+                tip: 'Fake stores use flashing timers and pop-ups to panic you into paying quickly.',
+                flag: 'Excessive pop-ups or urgent countdown timers',
+              },
+            ],
+            actions: {
+              safe: [
+                'Double-check the exact website address before entering card details.',
+                'Use a saved bookmark or official app for repeat shopping.',
+                'Save your order confirmation email and receipt.',
+              ],
+              careful: [
+                'Close the link and manually type the official store name into Google.',
+                'Look for genuine customer reviews outside the website itself.',
+                'Never save your card details on an unfamiliar website.',
+              ],
+              high: [
+                'Close the website immediately and do NOT enter your card or bank details.',
+                'If you already entered card details, contact your bank right away to block the card.',
+                'Do not share this link with friends or family.',
+              ],
+            },
+          },
+          bank: {
+            label: 'Bank Message / Call',
+            questions: [
+              {
+                q: 'Did they ask for your OTP, PIN, or password?',
+                tip: 'Real banks will NEVER ask for your OTP, PIN, or password over a call, SMS, or WhatsApp.',
+                flag: 'Asked for your OTP, PIN, or password (CRITICAL)',
+                isOtp: true,
+              },
+              {
+                q: 'Are they threatening to block your account immediately?',
+                tip: 'Scammers use fear ("Your account will be frozen in 1 hour!") to make you panic.',
+                flag: 'Threatened to block your account immediately',
+              },
+              {
+                q: 'Did they send a link asking you to log in and verify details?',
+                tip: 'Fake login links steal your online banking username and password.',
+                flag: 'Sent a suspicious link to log in and verify details',
+              },
+              {
+                q: 'Did they call from a personal mobile number instead of an official hotline?',
+                tip: 'Banks call from official hotlines—not random personal mobile numbers.',
+                flag: 'Called from a personal mobile number',
+              },
+            ],
+            actions: {
+              safe: [
+                'Still be cautious—never share OTPs or PINs with anyone.',
+                'Check your official bank app directly if you want to verify account status.',
+                'Keep your phone and banking app updated.',
+              ],
+              careful: [
+                'Hang up or stop replying and call your bank’s official hotline (printed on your card).',
+                'Do NOT click any links inside the SMS or email.',
+                'Never rush—legitimate bank matters can always wait for you to verify.',
+              ],
+              high: [
+                'STOP! Do NOT share your OTP, PIN, password, or card CVV.',
+                'End the call or delete the message immediately without clicking any link.',
+                'If you already shared an OTP or clicked a link, call your bank hotline NOW to lock your account.',
+              ],
+            },
+          },
+        },
+      },
+
+      si: {
+        appName: 'SafePay Check',
+        heroTitle: 'ගෙවීමට පෙර පරීක්ෂා කරන්න.',
+        heroSubtext: 'ඔන්ලයින් විකුණුම්කරුවෙකු, වෙබ් අඩවියක් හෝ බැංකු පණිවිඩයක් ආරක්ෂිතදැයි විනාඩියකින් දැනගන්න.',
+        stepPick: 'වර්ගය තෝරන්න',
+        stepAnswer: 'ප්‍රශ්න 4ක්',
+        stepResult: 'අවදානම බලන්න',
+        startBtn: 'ආරක්ෂක පරීක්ෂාව අරඹන්න',
+        homeFooter: 'නොමිලේ • ලියාපදිංචියක් අවශ්‍ය නැත • Offline වැඩ කරයි',
+        back: 'ආපසු',
+        scenarioHeading: 'ඔබ කරන්න යන්නේ කුමක්ද?',
+        scenarioSubheading: 'ඔබේ අවස්ථාවට ගැළපෙන එක තෝරන්න.',
+        scenSocialTitle: 'Social Media විකුණුම්කරු',
+        scenSocialDesc: 'Facebook, Instagram හෝ WhatsApp හරහා බඩු ගැනීම',
+        scenWebTitle: 'ඔන්ලයින් වෙබ් අඩවිය',
+        scenWebDesc: 'වෙබ් අඩවියකින් හෝ link එකකින් ගෙවීම් කිරීම',
+        scenBankTitle: 'බැංකු පණිවිඩය / ඇමතුම',
+        scenBankDesc: 'ගිණුම හෝ OTP ගැන කවුරුහරි ඔබට කතා කළාද / SMS එව්වාද',
+        yesBtn: 'ඔව්',
+        noBtn: 'නැහැ',
+        whyTitle: 'ඇයි එහෙම කියන්නේ?',
+        nextTitle: 'ඊළඟට කළ යුතු දේ',
+        checkAnotherBtn: 'වෙනත් ගෙවීමක් පරීක්ෂා කරන්න',
+        progressText: (curr, total) => `ප්‍රශ්න ${total}න් ${curr} වෙනි ප්‍රශ්නය`,
+        riskLevels: {
+          safe: {
+            badge: 'අවදානම් මට්ටම: අඩුයි (ආරක්ෂිතයි)',
+            headline: 'ආරක්ෂිත බව පෙනේ! නමුත් සැලකිලිමත් වන්න.',
+            subtext: 'ඔබේ පිළිතුරු අනුව අවදානම් සලකුණු කිසිවක් හමු වූයේ නැත.',
+            whyIntro: 'ඔබ ප්‍රශ්න 4ටම "නැහැ" කියා පිළිතුරු දී ඇත. මෙය ආරක්ෂිත ගනුදෙනුවක් ලෙස පෙනේ.',
+            noSigns: 'සියලුම ආරක්ෂක පරීක්ෂාවන් සමත්.',
+          },
+          careful: {
+            badge: 'අවදානම් මට්ටම: මධ්‍යමයි (පරෙස්සම් වන්න)',
+            headline: 'අවදානම් සලකුණු කිහිපයක් ඇත. ගෙවීමට පෙර නැවත පරීක්ෂා කරන්න.',
+            subtext: 'මොහොතක් නතර වී විකුණුම්කරු හෝ link එක හොඳින් තහවුරු කරගන්න.',
+            whyIntro: 'ඔබ අවදානම් සලකුණු 1කට "ඔව්" කියා පිළිතුරු දී ඇත:',
+          },
+          high: {
+            badge: 'අවදානම් මට්ටම: ඉතා ඉහළයි (අනතුරුදායකයි)',
+            headline: 'නවතින්න! වංචාවක් වීමට ඉඩ වැඩියි. මුදල් ගෙවන්න එපා!',
+            subtext: 'බරපතළ අවදානම් සලකුණු හෝ OTP ඉල්ලීමක් හඳුනා ගන්නා ලදී.',
+            whyIntro: (count) => `ඔබ අවදානම් සලකුණු ${count}කට "ඔව්" කියා පිළිතුරු දී ඇත:`,
+            otpIntro: 'බරපතළ අනතුරු ඇඟවීම: OTP, PIN හෝ මුරපදයක් ඉල්ලා ඇත!',
+          },
+        },
+        scenarios: {
+          social: {
+            label: 'Social Media විකුණුම්කරු',
+            questions: [
+              {
+                q: 'භාණ්ඩය ලැබීමට පෙර මුදල් ගෙවන්න කියනවද (Cash on Delivery නැද්ද)?',
+                tip: 'ව්‍යාජ Social Media පිටු බොහෝ විට Cash on Delivery (COD) ප්‍රතික්ෂේප කර මුදල් ගත් පසු අතුරුදහන් වේ.',
+                flag: 'භාණ්ඩය ලැබීමට පෙර මුදල් ගෙවීමට ඉල්ලීම (COD නැත)',
+              },
+              {
+                q: 'ඔවුන්ගේ පිටුවේ Comments off කරලාද නැත්නම් කිසිම comment එකක් නැද්ද?',
+                tip: 'කලින් රැවටුණු අයට අනතුරු අඟවන්න බැරි වෙන්න වංචනිකයින් comments වසා දමයි.',
+                flag: 'පිටුවේ Comments වසා දමා තිබීම හෝ නොමැති වීම',
+              },
+              {
+                q: 'මිල විශ්වාස කරන්න බැරි තරම් අඩුද?',
+                tip: 'වෙළඳපොළ මිලට වඩා ගොඩක් අඩු discounts දීලා මිනිස්සුන්ව රවටන එක බහුල උපක්‍රමයක්.',
+                flag: 'විශ්වාස කරන්න බැරි තරම් අඩු මිලක්',
+              },
+              {
+                q: 'ඉක්මනට දැන්ම සල්ලි දාන්න කියලා ඔයාව තදබල කරනවද?',
+                tip: '"තව එකයි තියෙන්නේ", "විනාඩි 10න් ගෙවන්න" වගේ කියන්නේ ඔයාට හිතන්න වෙලාව නොදී ඉන්නයි.',
+                flag: 'ඉක්මනට මුදල් ගෙවන්න කියලා බලපෑම් කිරීම',
+              },
+            ],
+            actions: {
+              safe: [
+                'ඇණවුමේ සහ ගෙවීම් රිසිට්පතේ screenshot එකක් ළඟ තබාගන්න.',
+                'පළමු වරට අලුත් පිටුවකින් ගන්නවා නම් Cash on Delivery (COD) තෝරගන්න.',
+                'පුළුවන් නම් මුදල් දීමට පෙර භාණ්ඩය පරීක්ෂා කර බලන්න.',
+              ],
+              careful: [
+                'යාළුවෙක්ගෙන් හෝ පවුලේ කෙනෙක්ගෙන් ඒ පිටුව ගැන අහලා බලන්න.',
+                'කලින් සල්ලි දාන්නේ නැතුව Cash on Delivery (COD) ඉල්ලන්න.',
+                'ඒ පිටුවේ නම Facebook/Google එකේ search කරලා වංචා පැමිණිලි තියෙනවද බලන්න.',
+              ],
+              high: [
+                'කිසිම හේතුවක් මත මුදල් හෝ advance ගෙවන්න එපා.',
+                'ඔවුන් එක්ක chat කරන එක නවත්තන්න. එවන links click කරන්න එපා.',
+                'ඒ ව්‍යාජ පිටුව Facebook, Instagram හෝ WhatsApp එකට Report කරන්න.',
+              ],
+            },
+          },
+          website: {
+            label: 'ඔන්ලයින් වෙබ් අඩවිය',
+            questions: [
+              {
+                q: 'Link එක https:// වෙනුවට http:// වලින් පටන් ගන්නවද නැත්නම් අගුළු ලකුණ (padlock) නැද්ද?',
+                tip: 'අගුළු ලකුණ නැති "http://" අඩවිවල ඔයාගේ කාඩ් තොරතුරු ආරක්ෂිත නැත.',
+                flag: 'වෙබ් අඩවියේ HTTPS / අගුළු ලකුණ නොමැති වීම',
+              },
+              {
+                q: 'Brand නමේ අකුරු වැරදිද නැත්නම් අමුතු වෙබ් ලිපිනයක්ද?',
+                tip: 'වංචනිකයින් ඇත්ත නමට සමාන ව්‍යාජ ලිපින (උදා: daraz-offer.xyz) පාවිච්චි කරයි.',
+                flag: 'වෙබ් ලිපිනයේ අකුරු වැරදි හෝ සැකසහිත වීම',
+              },
+              {
+                q: 'අසාමාන්‍ය ගෙවීම් ක්‍රම (gift cards, crypto, පෞද්ගලික බැංකු ගිණුම්) ඉල්ලනවද?',
+                tip: 'විශ්වාසදායක වෙබ් අඩවි සාමාන්‍ය කාඩ් ගෙවීම් හෝ COD විතරයි පාවිච්චි කරන්නේ.',
+                flag: 'අසාමාන්‍ය ගෙවීම් ක්‍රමයක් ඉල්ලා සිටීම',
+              },
+              {
+                q: 'වෙබ් අඩවියේ Pop-ups ගොඩක් හෝ කාලය ගණන් කරන urgent timers තියෙනවද?',
+                tip: 'ව්‍යාජ අඩවි ඔයාව බය කරලා ඉක්මනට ගෙවන්න පෙළඹවීමට timers දමයි.',
+                flag: 'Pop-ups සහ urgent timers ගොඩක් තිබීම',
+              },
+            ],
+            actions: {
+              safe: [
+                'කාඩ් තොරතුරු දැමීමට පෙර වෙබ් ලිපිනය නැවත හරියටම පරීක්ෂා කරන්න.',
+                'නිතර බඩු ගන්නවා නම් official app එක හෝ bookmark එකක් පාවිච්චි කරන්න.',
+                'Order confirmation email එක සහ රිසිට්පත සුරැකිව තබාගන්න.',
+              ],
+              careful: [
+                'ඒ link එක වහලා Google එකේ ඇත්ත වෙබ් අඩවියේ නම search කරලා යන්න.',
+                'වෙබ් අඩවියෙන් පිට ඇති ඇත්ත පාරිභෝගික reviews බලන්න.',
+                'අලුත් වෙබ් අඩවියක ඔයාගේ කාඩ් තොරතුරු Save කරන්න එපා.',
+              ],
+              high: [
+                'වහාම වෙබ් අඩවිය වසා දමන්න. කාඩ් හෝ බැංකු තොරතුරු දාන්න එපා.',
+                'දැනටමත් කාඩ් තොරතුරු දැම්මා නම්, වහාම බැංකුවට කතා කරලා කාඩ් එක block කරන්න.',
+                'මේ link එක යාළුවන්ට හෝ පවුලේ අයට යවන්න එපා.',
+              ],
+            },
+          },
+          bank: {
+            label: 'බැංකු පණිවිඩය / ඇමතුම',
+            questions: [
+              {
+                q: 'ඔවුන් ඔයාගේ OTP, PIN හෝ මුරපදය (password) ඉල්ලුවද?',
+                tip: 'ඇත්ත බැංකුවක් කවදාවත් ඇමතුමකින්, SMS හෝ WhatsApp එකකින් OTP, PIN හෝ password ඉල්ලන්නේ නැත!',
+                flag: 'OTP, PIN හෝ මුරපදය ඉල්ලා සිටීම (ඉතා අවදානම්)',
+                isOtp: true,
+              },
+              {
+                q: 'ඔයාගේ ගිණුම දැන්ම block කරනවා කියලා බය කළාද?',
+                tip: '"පැයකින් ගිණුම වහනවා!" වගේ බය කරන්නේ ඔයාව කලබල කරලා තොරතුරු ගන්නයි.',
+                flag: 'ගිණුම වහාම block කරන බවට බිය ගැන්වීම',
+              },
+              {
+                q: 'Login වෙලා තොරතුරු තහවුරු කරන්න කියලා link එකක් එව්වද?',
+                tip: 'ව්‍යාජ login links හරහා ඔයාගේ online banking username සහ password සොරකම් කරයි.',
+                flag: 'Login වීමට සැකසහිත link එකක් එවීම',
+              },
+              {
+                q: 'බැංකුවේ නිල hotline එක වෙනුවට පෞද්ගලික mobile අංකයකින්ද කතා කළේ?',
+                tip: 'බැංකු කතා කරන්නේ නිල hotline අංකයකින් මිස පෞද්ගලික mobile අංක වලින් නොවේ.',
+                flag: 'පෞද්ගලික mobile අංකයකින් කතා කිරීම',
+              },
+            ],
+            actions: {
+              safe: [
+                'කොහොම වුණත් පරෙස්සම් වන්න—OTP හෝ PIN කිසිම කෙනෙක්ට දෙන්න එපා.',
+                'ගිණුමේ තත්ත්වය බලාගන්න ඕන නම් නිල බැංකු app එක කෙලින්ම විවෘත කරන්න.',
+                'ඔයාගේ දුරකථනය සහ බැංකු app එක යාවත්කාලීනව (update) තබාගන්න.',
+              ],
+              careful: [
+                'ඇමතුම විසන්ධි කරලා ඔයාගේ කාඩ් එකේ පිටුපස තියෙන බැංකුවේ නිල hotline එකට කතා කරන්න.',
+                'SMS හෝ Email එකේ තියෙන කිසිම link එකක් click කරන්න එපා.',
+                'කලබල වෙන්න එපා—ඇත්ත බැංකු කටයුත්තක් නම් ඔබට තහවුරු කරගන්න කාලය ලැබේ.',
+              ],
+              high: [
+                'නවතින්න! ඔයාගේ OTP, PIN, password හෝ CVV අංකය කිසිසේත් දෙන්න එපා.',
+                'ඇමතුම වහාම කට් කරන්න. එවපු links click නොකර පණිවිඩය delete කරන්න.',
+                'දැනටමත් OTP එක දුන්නා නම් හෝ link එක click කළා නම් වහාම බැංකුවේ hotline එකට කතා කරලා ගිණුම lock කරන්න.',
+              ],
+            },
+          },
+        },
+      },
+    };
+
+    // App State
+    let currentLang = 'en';
+    let currentScreen = 'home'; // 'home' | 'scenarios' | 'quiz' | 'result'
+    let currentScenario = null; // 'social' | 'website' | 'bank'
+    let currentQuestionIndex = 0;
+    let answers = []; // Array of booleans
+
+    // DOM Elements
+    const screens = {
+      home: document.getElementById('screenHome'),
+      scenarios: document.getElementById('screenScenarios'),
+      quiz: document.getElementById('screenQuiz'),
+      result: document.getElementById('screenResult'),
+    };
+
+    // Switch visible screen with smooth fade animation
+    function showScreen(name) {
+      currentScreen = name;
+      Object.entries(screens).forEach(([key, el]) => {
+        if (key === name) {
+          el.classList.remove('hidden');
+          // Restart animation
+          el.classList.remove('screen-fade');
+          void el.offsetWidth;
+          el.classList.add('screen-fade');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Toggle language and re-render active screen dynamically
+    function setLanguage(lang) {
+      currentLang = lang;
+      const enBtn = document.getElementById('langEnBtn');
+      const siBtn = document.getElementById('langSiBtn');
+
+      if (lang === 'en') {
+        enBtn.className = 'px-3 py-1 rounded-full text-xs font-bold transition-all bg-trustBlue text-white shadow-sm';
+        siBtn.className = 'px-3 py-1 rounded-full text-xs font-bold transition-all text-slate-600 hover:text-slate-900';
+        document.documentElement.lang = 'en';
+      } else {
+        siBtn.className = 'px-3 py-1 rounded-full text-xs font-bold transition-all bg-trustBlue text-white shadow-sm';
+        enBtn.className = 'px-3 py-1 rounded-full text-xs font-bold transition-all text-slate-600 hover:text-slate-900';
+        document.documentElement.lang = 'si';
+      }
+
+      // Translate static data-i18n elements
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (APP_DATA[lang][key]) {
+          el.textContent = APP_DATA[lang][key];
+        }
+      });
+
+      // Re-render dynamic quiz or result content if active
+      if (currentScreen === 'quiz' && currentScenario) {
+        renderQuestion();
+      } else if (currentScreen === 'result' && currentScenario) {
+        renderResult();
+      }
+    }
+
+    // Navigation helpers
+    function goHome() {
+      currentScenario = null;
+      currentQuestionIndex = 0;
+      answers = [];
+      showScreen('home');
+    }
+
+    function goToScenarios() {
+      showScreen('scenarios');
+    }
+
+    function startQuiz(scenarioKey) {
+      currentScenario = scenarioKey;
+      currentQuestionIndex = 0;
+      answers = [];
+      renderQuestion();
+      showScreen('quiz');
+    }
+
+    function handleQuizBack() {
+      if (currentQuestionIndex > 0) {
+        currentQuestionIndex--;
+        answers.pop();
+        renderQuestion();
+      } else {
+        goToScenarios();
+      }
+    }
+
+    // Render current question based on scenario and language
+    function renderQuestion() {
+      const t = APP_DATA[currentLang];
+      const scen = t.scenarios[currentScenario];
+      const qObj = scen.questions[currentQuestionIndex];
+      const total = scen.questions.length;
+
+      document.getElementById('quizScenarioBadge').textContent = scen.label;
+      document.getElementById('questionCounter').textContent = t.progressText(currentQuestionIndex + 1, total);
+      document.getElementById('progressBar').style.width = `${((currentQuestionIndex + 1) / total) * 100}%`;
+      document.getElementById('questionText').textContent = qObj.q;
+      document.getElementById('questionTip').textContent = qObj.tip;
+    }
+
+    // Record answer and advance
+    function answerQuestion(isYes) {
+      answers[currentQuestionIndex] = isYes;
+      const total = APP_DATA[currentLang].scenarios[currentScenario].questions.length;
+
+      if (currentQuestionIndex < total - 1) {
+        currentQuestionIndex++;
+        renderQuestion();
+        // Trigger subtle refresh animation on quiz screen
+        const quizEl = screens.quiz;
+        quizEl.classList.remove('screen-fade');
+        void quizEl.offsetWidth;
+        quizEl.classList.add('screen-fade');
+      } else {
+        renderResult();
+        showScreen('result');
+      }
+    }
+
+    // Calculate risk score and render Screen 4
+    function renderResult() {
+      const t = APP_DATA[currentLang];
+      const scen = t.scenarios[currentScenario];
+
+      const triggeredFlags = [];
+      let otpTriggered = false;
+
+      scen.questions.forEach((qObj, idx) => {
+        if (answers[idx] === true) {
+          triggeredFlags.push(qObj.flag);
+          if (currentScenario === 'bank' && qObj.isOtp) {
+            otpTriggered = true;
+          }
+        }
+      });
+
+      const yesCount = triggeredFlags.length;
+      let level = 'safe';
+      if (otpTriggered || yesCount >= 2) {
+        level = 'high';
+      } else if (yesCount === 1) {
+        level = 'careful';
+      }
+
+      const info = t.riskLevels[level];
+      const resultCard = document.getElementById('resultCard');
+      const resultIconWrap = document.getElementById('resultIconWrap');
+      const resultBadge = document.getElementById('resultBadge');
+      const resultHeadline = document.getElementById('resultHeadline');
+      const resultSubtext = document.getElementById('resultSubtext');
+      const whyIntro = document.getElementById('whyIntro');
+      const triggeredList = document.getElementById('triggeredList');
+      const actionList = document.getElementById('actionList');
+
+      // Apply color-coded styling
+      if (level === 'safe') {
+        resultCard.className = 'rounded-3xl p-6 border-2 mb-5 shadow-sm text-center bg-[#DCFCE7] border-[#16A34A] text-green-950';
+        resultIconWrap.className = 'w-16 h-16 mx-auto rounded-2xl flex items-center justify-center mb-4 bg-[#16A34A] text-white shadow-md';
+        resultIconWrap.innerHTML = `<svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`;
+        resultBadge.className = 'inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-2 bg-white/80 text-[#16A34A]';
+      } else if (level === 'careful') {
+        resultCard.className = 'rounded-3xl p-6 border-2 mb-5 shadow-sm text-center bg-[#FEF9C3] border-[#CA8A04] text-yellow-950';
+        resultIconWrap.className = 'w-16 h-16 mx-auto rounded-2xl flex items-center justify-center mb-4 bg-[#CA8A04] text-white shadow-md';
+        resultIconWrap.innerHTML = `<svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" /></svg>`;
+        resultBadge.className = 'inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-2 bg-white/80 text-[#CA8A04]';
+      } else {
+        resultCard.className = 'rounded-3xl p-6 border-2 mb-5 shadow-sm text-center bg-[#FEE2E2] border-[#DC2626] text-red-950';
+        resultIconWrap.className = 'w-16 h-16 mx-auto rounded-2xl flex items-center justify-center mb-4 bg-[#DC2626] text-white shadow-md';
+        resultIconWrap.innerHTML = `<svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M12 2.5l7.5 3.3v5.4c0 5-3.2 9.4-7.5 10.8-4.3-1.4-7.5-5.8-7.5-10.8V5.8L12 2.5z" /></svg>`;
+        resultBadge.className = 'inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-2 bg-white/80 text-[#DC2626]';
+      }
+
+      resultBadge.textContent = info.badge;
+      resultHeadline.textContent = info.headline;
+      resultSubtext.textContent = info.subtext;
+
+      // Populate "Why?" section
+      triggeredList.innerHTML = '';
+      if (level === 'safe') {
+        whyIntro.textContent = info.whyIntro;
+        const li = document.createElement('li');
+        li.className = 'flex items-start gap-2.5 text-[#16A34A] font-medium';
+        li.innerHTML = `<span class="mt-1.5 w-2 h-2 rounded-full bg-[#16A34A] shrink-0"></span><span>${info.noSigns}</span>`;
+        triggeredList.appendChild(li);
+      } else {
+        whyIntro.textContent = otpTriggered && yesCount === 1
+          ? info.otpIntro
+          : typeof info.whyIntro === 'function'
+            ? info.whyIntro(yesCount)
+            : info.whyIntro;
+
+        triggeredFlags.forEach((flag) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-start gap-2.5';
+          const dotColor = level === 'high' ? 'bg-[#DC2626]' : 'bg-[#CA8A04]';
+          li.innerHTML = `<span class="mt-1.5 w-2 h-2 rounded-full ${dotColor} shrink-0"></span><span>${flag}</span>`;
+          triggeredList.appendChild(li);
+        });
+      }
+
+      // Populate "What to Do Next" checklist
+      actionList.innerHTML = '';
+      scen.actions[level].forEach((step) => {
+        const li = document.createElement('li');
+        li.className = 'flex items-start gap-2.5';
+        li.innerHTML = `
+          <svg class="w-5 h-5 text-trustBlue shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          <span>${step}</span>
+        `;
+        actionList.appendChild(li);
+      });
+    }
+
+    // Initialize default language
+    setLanguage('en');
+  </script>
+</body>
+</html>
